@@ -18,3 +18,8 @@ func hashString(input string) uint32{
 
   return hash
 }
+
+func main(){
+  fmt.Println(hashString("Khann"))
+  fmt.Println(hashString("UMAIR"))
+}
