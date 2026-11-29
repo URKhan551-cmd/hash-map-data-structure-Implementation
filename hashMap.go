@@ -23,3 +23,7 @@ func main(){
   fmt.Println(hashString("Khann"))
   fmt.Println(hashString("UMAIR"))
 }
+
+// uint32  unsigned integer overflow in GO is defined to wrap around modulo 2^32.
+// same as 32-bit arithmetic behaviour. in javascript
+
