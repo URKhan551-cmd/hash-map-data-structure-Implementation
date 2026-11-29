@@ -1,0 +1,64 @@
+HASHING:  converting key into a number
+hash function :
+function hash(name){
+  return name.charAt(0);
+}
+
+hash("Carlos"); // C
+hash('Umair');  // U
+hash("ALi");    // A
+
+it might gives us a same starting key for many others name also having same char at index 0.
+this is called collision.
+
+
+IMPORTANT Clarification.:  hash function does not create a unique key fro each and and every key
+     whicjh is impossible for for an unnlimited input space(can be anything) into finite output space (memory);
+
+
+Polynomial Hashing Problem :
+function hashing(string){
+    let hash = 0;
+   const primeNum = 31;
+ for(let i=0; i<string.length; i++){
+   hash = primeNum * hash + string.charCodeAt(i);   // get each index char and convert it into charCODE than sum with previous hash multiply with Primenum
+ }
+
+return hash;
+}
+
+why we have been multiplying with 31 ?
+previous char  contributions are repeatedly multiplied, their position influence the resulting value;
+
+ACB
+ABC
+char are identical sums are identical, but their polynomial hashes difer.
+this is better than simply adding char codes.
+
+in javascript and Go representtion of string is different, when itterating over their contents.
+Javascript string uses utf-16 code units.
+GO strings uses utf-8 encoded bytes
+
+we will hash utf-8 bytes in both languages.  and use unsigned 32-bit arithmetic.
+
+function hashString(input){
+  // convert the string into utf-8 bytes 
+ const bytes = new TextEncoder().encode(input);  // TextEncoder utf-8 encoding   encode= produce Unit8Array
+
+// start ith an unsinged 32-bit hash value
+let hash = 0;
+
+// prime multiplier used by our polynomial hash.
+const primeNum = 31;
+
+// process eaxh bite in  input
+for(let byte of bytes){
+hash = (Math.imul(hash, primeNum) + byte) >>> 0;  // imul() perform 32-bit integer multiplication normal js
+}
+   // >>> 0   convert the result into unsigned 32-bit integer.
+return hash;
+}
+
+console.log(hashString("Umair"));
+console.log(hashString("KHANN"));
+
