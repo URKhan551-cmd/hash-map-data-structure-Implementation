@@ -171,3 +171,83 @@ map.size;
 - Iteration.
 - Error handling and testing.
 Then we'll compare our implementation with JavaScript's native Map and Go's native map.
+
+
+
+What is the primary responsibility of a hash function?
+
+Store values in memory
+
+Convert a key into a deterministic hash value
+
+Guarantee unique keys through unique hashes
+
+Sort keys
+
+Correct
+
+A hash function computes a deterministic hash value. It does not itself store data or guarantee uniqueness.
+
+
+
+2. Why do we use modulo when calculating a bucket index?
+
+To encrypt the key
+
+To eliminate collisions
+
+To map a hash value into the available bucket range
+
+To sort bucket entries
+
+Correct
+
+Modulo maps a hash value into the valid index range of the bucket array.
+
+
+
+3. Can two different keys produce the same hash?
+
+Never
+
+Yes, collisions are possible
+
+Only in JavaScript
+
+Only when capacity is 16
+
+Correct
+
+The input space is larger than the finite hash output space, so collisions are unavoidable.
+
+
+
+4. Why compare the original key after locating its bucket?
+
+Because the bucket can contain different keys
+
+Because modulo is inaccurate
+
+Because hashes are encrypted
+
+Because arrays cannot store strings
+
+Correct
+
+The bucket identifies a location, not necessarily the exact key.
+
+
+
+5. Which is the average-case lookup complexity of a well-designed HashMap?
+
+O(n)
+
+O(log n)
+
+O(1)
+
+O(n²)
+
+Correct
+
+With good distribution and controlled load factor, lookup takes constant expected time.
