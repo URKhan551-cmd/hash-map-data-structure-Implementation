@@ -62,3 +62,112 @@ return hash;
 console.log(hashString("Umair"));
 console.log(hashString("KHANN"));
 
+
+IMPORTANT >> 
+Technology	Purpose	Reversible?
+General-purpose hashing	Data lookup and indexing	No
+Encryption	Protect confidential data	Yes, with the key
+Password hashing	Secure password verification	No practical reversal
+
+
+For example, the polynomial algorithm we've just implemented is not suitable for storing passwords.
+
+For password storage, use a dedicated password hashing algorithm such as Argon2id, with appropriate parameters and salts.
+
+Likewise, a general-purpose hash function is not automatically resistant to deliberate collision attacks. Hash-table security requires additional consideration of attacker-controlled keys.
+
+>>>>
+
+Buckets and Hash Indexing
+7. A hash code is not the bucket index
+This is one of the most important distinctions in HashMap engineering.
+
+Suppose our hash function returns:
+const hashCode = hashString("Umair");
+
+console.log(hashCode);
+
+Imagine the result is 123456789.
+Can we use this directly as an array index?
+Not if our array only has 16 buckets.
+We need another operation: modulo.
+
+index = hashCode modulo  capacity of that array
+if capacity = 16
+
+index = 1234567890  % modulo  16 = 5
+
+our key belongs to bucket 5
+
+HASHMAP storage architechture.
+key: "umair"
+hashFunction = 1234567890
+Modulo 16:  index 5
+
+sixteen bucket index 0-----15
+
+function getBucketIndex( hashCode, capacity){
+return hashCode % capacity;
+};
+
+
+func getBucketIndex(hashCode uint32, capacity uint32) uint32{
+return hashCode % capacity
+}
+
+
+WHAT HAPPENS WHEN TWO KEYS LANDED IN THE SAME BUCKET ? 
+hash("umair") = 105
+hash("ali") = 121
+
+capacity = 16
+
+105 % 16 = 9
+121 % 16 = 9
+
+two differebt keys have landed in bucket 9
+this is called COLLISION
+
+
+A common beginner misunderstanding is that a collision means our hash function is broken.
+
+Not necessarily.
+
+Even a very good hash function can produce collisions because we are mapping a large input space into a finite number of buckets.
+
+This is a mathematical consequence of the pigeonhole principle.
+
+The solution is not to assume collisions won't happen. The solution is to design a data structure that handles them correctly.
+
+That takes us to the next major engineering concept: collision resolution using separate chaining and linked lists.
+
+// EXMAPLE:::
+const map = new HashMap();
+
+map.set("name", "Umair");
+map.set("language", "JavaScript");
+
+map.get("name");
+map.has("language");
+map.delete("name");
+
+map.keys();
+map.values();
+map.entries();
+map.clear();
+map.size;
+
+
+- Bucket allocation.
+- Hash computation.
+- Separate chaining.
+- Linked-list nodes.
+- Key equality.
+- Updating existing entries.
+- Deletion.
+- Dynamic resizing.
+- Rehashing.
+- Load-factor management.
+- Iteration.
+- Error handling and testing.
+Then we'll compare our implementation with JavaScript's native Map and Go's native map.
