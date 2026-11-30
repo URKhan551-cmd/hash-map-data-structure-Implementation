@@ -1,0 +1,138 @@
+// set()  insert or update
+// get()  retrieve the entry
+// has() is it there or not look after
+// delete() remove entry
+
+class Node {
+  constructor (key, value){
+    this.key = key;
+    this.value = value;
+    this.next = null;
+  }
+}
+
+class HasMap {
+  constructor ( capacity = 16 ){
+    if(!Number.isInteger(capacity) || capacity <= 0){
+      throw new RangeError("Capacity must be a positive integer");
+    }
+
+    this.buckets = new Array(capacity).fill(null);
+    this.capacity = capacity;
+    this._size = 0;
+  }
+
+
+  // here we convert the string key into 32bit hash  method()
+  hash(key){
+    if(typeof key !== "string"){
+      throw new TypeError("Keys must be string");
+    }
+
+    const bytes = new TextEncoder().encode(key);
+
+    let hashCode = 0;
+
+    for(const byte of bytes){
+      hashCode = (Math.imul(hashCode, 31) + byte) >>> 0;
+    }
+
+    return hashCode;
+  }
+
+
+  // getIndex method convert a hash into valid bucket index
+  getIndex(key){
+    return this.hash(key) % this.capacity;
+  }
+
+  // insert a new entry to an existing one 
+  set(key, value){
+    const index = this.getIndex(key);
+    let current = this.buckets[index];
+
+    // search the bucket for an existing key
+    while(current !== null){
+      if(current.key === key){
+        current.value = value;
+        return;
+      }
+
+      current = current.next;
+    }
+
+    // no existing key: insert a new node at the end 
+    const newNode = new Node(key, value);
+
+    newNode.next = this.buckets[index];
+    this.buckets[index] = newNode;
+    this._size++;
+  }
+
+
+  // get value by key
+  get(key){
+    const index = this.getIndex(key);
+    let current = this.buckets[index];
+
+    while(current !== null){
+      if(current.key === key){
+        return current.value;
+      }
+
+      current = current.next;
+    }
+
+    return undefined;
+  }
+
+  // determine whetehr a key exists
+  has(key){
+    const index = this.getIndex(key);
+    let current = this.buckets[index];
+
+    while(current !== null){
+      if(current.key === key){
+        return true;
+      }
+      current = current.next;
+    }
+    return false;
+  }
+
+
+  // remove a node without breaking the Linked list
+  delete(key){
+    const index = this.getIndex(key);
+    let current = this.buckets[index];
+    let previous = null;
+
+    while(current !== null){
+      if(current.key === key){
+        if(previous === null){
+          this.buckets[index] = current.next;
+        } else {
+          previous.next = current.next;
+        }
+
+        this._size--;
+        return true;
+      }
+
+      previous = current;
+      current = current.next;
+    }
+    return false;
+    
+  }
+
+  get size() {
+    return this._size;
+  }
+}
+
+// constructor is here for allocating an Buclet Array
+// buckets is an actual storage structure
+// capacity stores the nu,bers of available buckets whicbh is 16 here
+// size is actually count the nu,ber of key value pairs not buckets
+
