@@ -1,0 +1,63 @@
+What happens when multiple different key-value pairs need to occupy the same bucket?
+
+We cannot simply overwrite the existing entry. We would lose data.
+
+We need a collision-resolution strategy.
+There are several approaches, but your Odin Project material introduces Separate Chaining using Linked Lists. We'll implement that first.
+
+lets understand the seperate chaining::
+we have an array [8buckets],
+capacity = 8
+index = 0 | bucket = empty
+index = 1 | bucket = empty
+  .......
+
+now we insert 3 records 
+  map.set("umair", "developer");
+  map.set("khann", "engineer");
+  map.set("uzair", "designer");
+
+if my hash func maps all three keys to bucket 4
+  what should happen ? 
+  instead of storing only one entry at index 4, we store  a linked list there.
+
+  ** Memory Representation 
+Bucket Array -->  Bucket 4 pints to the first node.
+** Linked list at bucket 4 --- the bucket array holds refrences to linked list.
+  |_ each linked list node store a key and its value.
+  |_ each node has a refrence to the next Node.
+  |_ multiple keys can coexist inside the same bucket.
+
+BUCKET Array -- Locate the correct storage region
+Linked List  -- Store multiple entries within that region.
+
+This is the seperation of responsiility is am important DATA-STRUCTURE design principle.
+
+
+LINKED LIST:: Because we need to connect one entry to another without requiring all entries to occupy consecutive array positions.
+Think about memory allocation:
+A node can be allocated independently. The next node does not have to be physically adjacent to it in memory. We connect nodes using references in JavaScript and pointers in Go.
+
+JS:
+class Node {
+  constructor(key, value){ // constructor receive an info that a node must store.
+  this.key = key;
+  this.value = value;
+  this.next = null;
+  }  
+  }
+
+const first = new Node("umair", "developer");
+const second = new Node("khann", "engineer");
+
+
+GO::
+package main
+import fmt
+type  Node struct {
+key string
+value string
+next *Node
+}
+
+asterik mean *  next is a pointer to a Node
