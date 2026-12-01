@@ -136,3 +136,36 @@ class HasMap {
 // capacity stores the nu,bers of available buckets whicbh is 16 here
 // size is actually count the nu,ber of key value pairs not buckets
 
+
+// AT BUCKET 0(nodes) -> all shares one bucket
+// Umair
+// uzair
+// kahnn
+// currentSize capacity = 1
+// all three entries occupy the same bucket we can still retrieve each independently because we compare original keys
+
+// CORRECTNESS REQUIREMENT OF SEPERATE CHAINING.
+
+const map = new HashMap(1);
+
+map.set("Umair", "Engineer");
+map.set("kahnn", "developer");
+map.set("Uzair", "designer");
+
+console.log(map.size);  // 3
+
+console.log(map.get("Umair"));  // engineer
+console.log(map.get("kahnn"));  // develoepr
+console.log(map.get("Uzair")); // Designer
+
+console.log(map.has("Umair"));  // true
+map.set("Umair", "Architect");
+
+console.log(map.size);  // 3
+console.log(map.get("Ali"));  // Architect
+
+map.delete("Umair"); 
+
+console.log(map.size);  // 2
+
+console.log(map.has("Umair"));  // false
