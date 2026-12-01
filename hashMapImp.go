@@ -140,16 +140,27 @@ func main(){
   hm.Set("Language", "Go")
   hm.Set("role", "Developer")
 
+  fmt.Println("Size:", hm.Size())
+
+  
   value, found := hm.Get("name")
 
   if found {
     fmt.Println("Found:", value)
   }
 
+  hm.Set("Ali", "Architect")
+
+  value, found = hm.Get("Ali")
+  fmt.Println(value, found)
+  
   fmt.Println("Exists:", hm.Has("Language"))
 
   hm.Delete("role")
+  fmt.Println("Size:", hm.Size())
 }
+
+
 
 
 // []*Node instead of []Node  why??
