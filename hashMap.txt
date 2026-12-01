@@ -251,3 +251,50 @@ O(n²)
 Correct
 
 With good distribution and controlled load factor, lookup takes constant expected time.
+
+{{
+HashMap insertion, deletion and retrieval are always O(1);
+this is incorrect.
+}}
+
+
+n = total num of entries
+m = total nuber of buckets
+k = number of nodes in the selected bucket.
+
+k = n/m
+
+Hash computation	O(L)	O(L)
+Bucket lookup	O(1)	O(1)
+get()	O(1 + α)	O(n)
+has()	O(1 + α)	O(n)
+set()	O(1 + α)	O(n)
+delete()	O(1 + α)	O(n)
+
+
+Here, L represents the length of the key being hashed.
+
+For fixed-size keys and controlled load factor, we generally describe HashMap operations as expected O(1).
+Why does worst-case complexity become O(n)?
+Imagine:
+Bucket 0:
+
+A → B → C → D → E → F → G → H → null
+
+If we search for H, we must traverse every preceding node.
+
+If all n entries land in one bucket:
+
+T(n) = O(n)
+
+This is why hash distribution and capacity management are so important.
+
+
+six essential engineering concepts.
+1. Separate chaining: Each bucket can hold multiple entries.
+2. Node architecture: Each node stores a key, value and reference to the next node.
+3. Key comparison: A bucket index does not prove that two keys are equal.
+4. Head insertion: Prepending a node is O(1), excluding the search required to check for an existing key.
+5. Pointer manipulation: Deletion requires reconnecting the previous node to the next node, or updating the bucket head.
+6. Load factor: The relationship between entry count and bucket count influences collision frequency and performance.
+
