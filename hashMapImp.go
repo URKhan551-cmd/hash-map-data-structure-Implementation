@@ -15,7 +15,7 @@ type HashMap struct {
   size int
 }
 
-func newHashMap (capacity int) *HashMap {
+func NewHashMap (capacity int) *HashMap {
   if capacity <= 0 {
     capacity = 16
   }
@@ -150,3 +150,19 @@ func main(){
 
   hm.Delete("role")
 }
+
+
+// []*Node instead of []Node  why??
+// our buckets array is buckets []*Node   means each bucket stores a pointer to a node.
+// buckets[0] = nil
+// buckets[1] = Node A -> Node B
+// buckets[2] = nil
+// buckets[3] = Node C
+// AN empty buckets has nil pointer
+// a populated bucket points to its linked list
+
+// in each func we have (m *HashMap) mean this method receive a pointer to existing HashMap
+// Set() modify the original structure without a pointer receiver a value would operate on a copy of the struct.
+
+
+
