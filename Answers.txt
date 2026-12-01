@@ -1,0 +1,124 @@
+Q:: Why store the  original key instead of only its hash ?
+A:: The issue is Correctness and Identity.  
+   Key A = "Umair"
+Key B = "Ali"
+
+Hash("Umair") = 105
+Hash("Ali")   = 121
+
+Capacity = 8
+
+105 % 8 = 1
+121 % 8 = 1
+
+Both keys land in bucket 1.
+If we only store their hash values, we cannot reliably determine which original key a user requested.
+
+The hash identifies a potential storage location, not a unique key.
+Why original-key comparison matters
+Requested key: "Ali"
+
+Hash index: 1
+
+Bucket 1
+Umair
+Not equal
+
+Ali
+Exact match
+Engineering principle: Hashing narrows down the search space. Key equality establishes identity.
+
+Q2:: Why hash insertion is O(1) ?
+A:: We don't want to traverse each node until reaching the end.
+Consider:
+A → B → C → D → null
+
+Inserting E at the tail requires traversing the list to find D.
+Inserting E at the head requires only two reference operations:
+
+
+Q3::  Why do we reconnect previous.next to current.next ?
+A::   The current node is between previous and next. We establish a connection between previous and next, and current loses its connection.
+Correct — good pointer intuition
+Your handshake analogy is useful.
+
+Let's make it precise.
+
+Initially:
+previous       current        next
+   |              |             |
+   v              v             v
+ [Umair] ------> [Ali] ------> [Ahmed]
+
+The operation:
+previous.next = current.next;
+
+Changes the reference:
+[Umair] ---------------------> [Ahmed]
+
+[Ali] ------> [Ahmed]
+
+The linked list no longer references Ali.
+Eventually, if there are no other references to Ali, its memory can be reclaimed by the garbage collector.
+Important: We don't have to manually destroy the node in JavaScript or Go.
+
+
+
+Q4:: What happens when the HashMap Reaches Capacity ?
+A::  A separate-chaining HashMap can still store the entries. Multiple entries simply share buckets.
+This is the key distinction:
+Capacity exhaustion is not the same as reaching a maximum number of entries.
+We generally trigger resizing based on the load factor, not because the bucket array physically cannot accept another entry.
+
+
+Q5::   Why can worst case-lookup become O(n) ?
+
+A: Good distribution
+Bucket 0 → A
+Bucket 1 → B
+Bucket 2 → C
+Bucket 3 → D
+Bucket 4 → E
+Each bucket contains approximately one entry.
+
+Lookup requires very little traversal.
+
+Scenario B: Poor distribution
+Bucket 0 → A → B → C → D → E → F
+Bucket 1 → null
+Bucket 2 → null
+Bucket 3 → null
+Now all six entries are concentrated in one bucket.
+If we search for F, we must traverse six nodes.
+For \(n\) entries in one bucket:
+T(n)=O(n)
+The underlying array still provides fast bucket indexing. The linked-list traversal is what introduces the worst-case linear complexity.
+
+
+Q6::  Seperate chaining and Open Addressing ?
+A::   Open addressing is not inherently O(n). Both approaches have expected O(1) operations under suitable hashing and load-factor conditions.
+
+Open addressing can suffer from clustering, where occupied positions accumulate and cause longer probe sequences.
+Separate chaining has different trade-offs, particularly pointer overhead and linked-list traversal.
+Neither approach is universally superior.
+
+
+Engineering comprehension test
+1. A HashMap has capacity 16 and size 100. Is it full?
+No, separate chaining permits multiple entries per bucket
+Correct
+Separate chaining allows multiple nodes per bucket. Size can exceed capacity.
+
+2. In open addressing, what happens when the calculated bucket is occupied?
+The algorithm probes another position in the table
+Correct
+Open addressing uses a probing strategy to find an available position.
+
+
+3. Why can both separate chaining and open addressing have O(n) worst-case lookup?
+
+Both can require examining up to n entries
+
+Correct
+
+Poor hash distribution or clustering can cause linear search work in either design.
