@@ -1,0 +1,71 @@
+But a complete collection should also let us inspect its contents.
+
+We'll add:
+Method	Responsibility
+keys()	Return all stored keys
+values()	Return all stored values
+entries()	Return all key-value pairs
+clear()	Remove all entries
+
+We'll implement these in JavaScript and Go.
+
+Important distinction: These additions extend the original lesson's core implementation. The supplied lesson discusses unordered iteration and complexity, but does not provide implementations of these four methods.
+
+HashMap
+   |
+   v
+Buckets array
+   |
+   +---- Bucket 0 ----> Node A ---> Node B
+   |
+   +---- Bucket 1 ----> null
+   |
+   +---- Bucket 2 ----> Node C
+   |
+   +---- Bucket 3 ----> Node D ---> Node E ---> Node F
+   |
+   +---- Bucket 4 ----> null
+
+  We have two different levels of traversal.
+
+Level 1: Traverse the bucket array.
+
+We visit every bucket index:
+for (let i = 0; i < this.buckets.length; i++) {
+  // Inspect this bucket.
+}
+
+Level 2: Traverse the linked list inside each bucket.
+
+A bucket may contain multiple nodes:
+let current = this.buckets[i];
+
+while (current !== null) {
+  // Process this node.
+  current = current.next;
+}
+
+The complete algorithm combines both:
+
+The complete algorithm combines both:
+for (let i = 0; i < this.buckets.length; i++) {
+  let current = this.buckets[i];
+
+  while (current !== null) {
+    // Process current node.
+    current = current.next;
+  }
+}
+
+
+This is the central mechanism behind all four collection methods.
+
+Even though we only have 10 entries, our straightforward iteration examines all 128 bucket positions.
+
+That is why iteration takes \(O(m+n)\), not simply \(O(n)\).
+
+This is an important performance consideration when a HashMap has a large capacity but very few entries.
+
+
+  
+  
