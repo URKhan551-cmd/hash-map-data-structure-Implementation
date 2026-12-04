@@ -129,6 +129,69 @@ class HashMap {
   get size() {
     return this._size;
   }
+
+  // keys() resopnsible to return every key
+  keys(){
+    const result = [];
+
+    for(let i=0; i < this.buckets.length; i++){
+      let current = this.buckets[i];
+
+      while(current !== null){
+        result.push(current.key);
+        current = current.next;
+      }
+      
+    }
+
+    return result;
+  }
+
+
+
+//   values() extract values.
+  values(){
+   const result = [];
+
+    for(let i=0; i<this.buckets.length; i++){
+      let current = this.buckets[i];
+
+      while(current !== null){
+        result.push(current.value);
+        current = current.next;
+      }
+    }
+
+    return result;
+  }
+
+  // entries() key and values bith in return
+  entries(){
+    const result = [];
+    for(let i=0; i< this.buckets.length; i++){
+      let current = this.buckets[i];
+
+      while(current !== null ){
+        result.push([current.key, current.value]);
+
+        current = current.next;
+      }
+    }
+
+    return result;
+  }
+
+
+  // clear()  we want to remove every entry
+  // straghtforward approach  s to create fresh bucket aray.
+  
+  clear(){
+    this.buckets = Array(this.capacity).fill(null);
+    this._size = 0;
+  }
+  
+
+  
 }
 
 // constructor is here for allocating an Buclet Array
@@ -201,23 +264,59 @@ console.log(map2.size);    // 3
 console.log(map2.has("banana")); // false
 
 // Q/A
-A HashMap has capacity 16 and load factor 0.8. At what size does it resize?
-13 entries
-16 × 0.8 = 12.8. The implementation resizes when size is greater than 12.8, so the 13th new entry triggers it.
+// A HashMap has capacity 16 and load factor 0.8. At what size does it resize?
+// 13 entries
+// 16 × 0.8 = 12.8. The implementation resizes when size is greater than 12.8, so the 13th new entry triggers it.
 
 
-2. Why must we rehash entries after capacity changes from 16 to 32?
-Because the modulo divisor changes the bucket indexes
-The hash code can stay identical, but hash(key) % 16 can differ from hash(key) % 32.
+// 2. Why must we rehash entries after capacity changes from 16 to 32?
+// Because the modulo divisor changes the bucket indexes
+// The hash code can stay identical, but hash(key) % 16 can differ from hash(key) % 32.
 
 
-3. Why save current.next before changing current.next during migration?
-To preserve access to the remaining old chain
-Changing current.next while moving a node can otherwise break the old chain and lose access to nodes that still need migration.
+// 3. Why save current.next before changing current.next during migration?
+// To preserve access to the remaining old chain
+// Changing current.next while moving a node can otherwise break the old chain and lose access to nodes that still need migration.
 
 
-4. A resize moves 1,000 entries. Does that mean every insertion costs O(n)?
-No, an individual triggering insertion can be O(n), but amortized insertion is O(1)
-Geometric growth means expensive migrations are spread across many insertions.
+// 4. A resize moves 1,000 entries. Does that mean every insertion costs O(n)?
+// No, an individual triggering insertion can be O(n), but amortized insertion is O(1)
+// Geometric growth means expensive migrations are spread across many insertions.
 
-  
+//   We replace all bucket-head references with null.
+
+// In a normal JavaScript program, nodes that are no longer reachable can eventually be reclaimed by the garbage collector, provided nothing else references them.
+// Important: clear() does not necessarily erase the node data immediately from physical memory. JavaScript garbage collection manages reclamation.
+// Also, clear() preserves the existing capacity. We are emptying the map, not shrinking it.
+
+
+
+
+map2.set("name", "Umair");
+map2.set("language", "JavaScript");
+map2.set("backend", "Go");
+
+console.log(map2.keys());
+
+console.log(map2.values());
+
+console.log(map2.entries());
+
+map2.clear();
+
+console.log(map2.size); // 0
+console.log(map2.keys()); // []
+console.log(map2.values()); // []
+
+
+// The keys array does not automatically receive "database".
+// Why?
+// Because it is a snapshot of the keys at the moment keys() was called.
+
+// The returned array is separate from the bucket array and linked-list nodes.
+// This distinction becomes important when designing collection APIs:
+// - Snapshot: returns a copy of the data at a particular moment.
+// - Live iterator: reads from the underlying collection as iteration progresses.
+// - View: exposes a collection through another interface without necessarily copying all its contents.
+// Our implementation uses snapshots because they are simple and predictable.
+
