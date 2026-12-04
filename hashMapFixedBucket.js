@@ -200,3 +200,24 @@ map2.delete("banana");
 console.log(map2.size);    // 3
 console.log(map2.has("banana")); // false
 
+// Q/A
+A HashMap has capacity 16 and load factor 0.8. At what size does it resize?
+13 entries
+16 × 0.8 = 12.8. The implementation resizes when size is greater than 12.8, so the 13th new entry triggers it.
+
+
+2. Why must we rehash entries after capacity changes from 16 to 32?
+Because the modulo divisor changes the bucket indexes
+The hash code can stay identical, but hash(key) % 16 can differ from hash(key) % 32.
+
+
+3. Why save current.next before changing current.next during migration?
+To preserve access to the remaining old chain
+Changing current.next while moving a node can otherwise break the old chain and lose access to nodes that still need migration.
+
+
+4. A resize moves 1,000 entries. Does that mean every insertion costs O(n)?
+No, an individual triggering insertion can be O(n), but amortized insertion is O(1)
+Geometric growth means expensive migrations are spread across many insertions.
+
+  
