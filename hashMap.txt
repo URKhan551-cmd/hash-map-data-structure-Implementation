@@ -298,3 +298,107 @@ six essential engineering concepts.
 5. Pointer manipulation: Deletion requires reconnecting the previous node to the next node, or updating the bucket head.
 6. Load factor: The relationship between entry count and bucket count influences collision frequency and performance.
 
+
+** PHASE 4
+Dynamic capacity and load factor, resizing and reharsing.
+we worked at the hashMap where we do have  fixed length array of buckets.
+but here is the problem when the number of keys compete for the same buckts number of entries increase.
+
+initial capacity = 16
+load factor = 0.8
+growth strategy: double the capacity.
+resizing strategy:  create a new bucket array and reharse existing keys into it.
+
+
+CAPACITY :  number of buckets or indexes. 16
+SIZE:  number of key-value entries stored. : 10
+Load Factor: Maximum average occupancy we tolerate before growing  : 0.8
+
+Load fator calculation:  a = size/capacity  :  10/16 = 0.625
+it means we have 10 entrioes distributed across 16 buckets, giving an average of 0.625
+entries per bucket.
+
+with separate chaining a bucket can hold multiple entries through linked list.
+Capacity is not maximum number of entries.
+
+Why do we need Load Factor ?
+because initially i do have an array about 16 but now zero entries.
+what if i have 8 entries it would be distributed 0.5 per bucket. a per increase in 
+entries more likely collisions happen. fixed number of bucket and increasingly entries
+chance of collisiona and longer chain.
+
+here we choose a load factor 0.8 which gives us 12.8 entries aftre that level we should have to increase the size of an array.
+
+Entries	Capacity	Load factor	Action
+8	16	0.50	Keep capacity
+10	16	0.625	Keep capacity
+12	16	0.75	Keep capacity
+13	16	0.8125	Resize
+13	32	0.40625	After resize
+LOAD FACTOR is a design choice by us not universal law
+
+- Too low: we allocate many buckets that remain empty, increasing memory consumption.
+- Too high: we tolerate longer chains and potentially slower operations.
+- A suitable threshold balances memory and lookup performance.
+The source describes common load factors between 0.75 and 1, with 0.8 used in this lesson.
+
+
+Updating an existing key must not trigger resizing
+Suppose:
+map.set("apple", "red");
+map.set("apple", "green");
+
+We still have one entry, not two.
+Therefore, updating an existing key must not increment _size or trigger resizing.
+Our implementations handle this by searching for the key before inserting a new node.
+
+Deleting an entry should not automatically shrink the map
+Suppose we have:
+Capacity: 128
+Size:     100
+
+We delete 90 entries.
+
+Now:
+Capacity: 128
+Size:     10
+
+Should we immediately shrink the bucket array?
+
+Not necessarily.
+
+Repeatedly growing and shrinking near a threshold can cause resize thrashing:
+Grow → Shrink → Grow → Shrink
+
+That creates unnecessary allocation and migration work.
+
+Some implementations use a separate lower threshold for shrinking, while others simply retain the capacity.
+
+
+C. Resizing and concurrency in Go
+Our Go HashMap is not concurrency-safe.
+
+Imagine two goroutines:
+- Goroutine A is executing Set() and resizing the bucket slice.
+- Goroutine B is executing Get() and accessing that same slice.
+They can access shared mutable state concurrently, resulting in a data race.
+
+A production implementation would need synchronization, for example:
+
+type HashMap struct {
+    mu         sync.RWMutex
+    buckets    []*Node
+    capacity   int
+    loadFactor float64
+    size       int
+}
+
+Then use:
+- mu.Lock() for Set, Delete and resizing.
+- mu.RLock() for Get.
+- mu.RLock() for Has.
+The lock must protect the entire operation, including resizing. Otherwise, another goroutine could observe a partially migrated structure.
+
+
+D. JavaScript and Go hash compatibility
+Our JavaScript example uses charCodeAt(), which reads UTF-16 code units. The Go example processes UTF-8 bytes.
