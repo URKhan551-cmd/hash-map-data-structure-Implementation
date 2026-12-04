@@ -11,7 +11,7 @@ class Node {
   }
 }
 
-class HasMap {
+class HashMap {
   constructor ( capacity = 16 ){
     if(!Number.isInteger(capacity) || capacity <= 0){
       throw new RangeError("Capacity must be a positive integer");
@@ -169,3 +169,34 @@ map.delete("Umair");
 console.log(map.size);  // 2
 
 console.log(map.has("Umair"));  // false
+
+
+
+
+const map2 = new HashMap(4, 0.75);
+map2.set("apple", "red");
+map2.set("banana", "yellow");
+map2.set("grape", "purple");
+
+console.log(map2.size); // 3
+console.log(map2.capacity) // 4
+
+map2.set("orange", "orange");
+
+console.log(map2.size);  // 4
+console.log(map2.capacity); // 8
+
+console.log(map.get("apple"));
+console.log(map.get("orange"));
+
+
+map2.set("apple", "green");
+
+console.log(map2.size);   // 4
+console.log(map2.get("apple"));  // green
+
+map2.delete("banana");
+
+console.log(map2.size);    // 3
+console.log(map2.has("banana")); // false
+
