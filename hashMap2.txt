@@ -237,3 +237,27 @@ One run can be affected by:
 - CPU frequency changes.
 - Other processes.
 Run multiple trials and compare distributions.
+
+
+
+8: MEMORY MANAGEMENT:: 
+javascript garbage collection:
+when we delete an entry we unlink it from chain but unlinking and reclaiming memory are different operations.
+If no other references point to Node B, it becomes eligible for garbage collection.
+
+But garbage collection does not necessarily happen immediately.
+JavaScript engines decide when to reclaim unreachable objects.
+
+GO: garbage collections:
+If the deleted node is no longer reachable through any live reference, it becomes eligible for Go's garbage collector.
+
+In our educational implementation, the node is no longer reachable through the map. But if some other part of the program holds a pointer to that node, it remains reachable.
+
+This is why data-structure APIs should generally avoid exposing internal node pointers unless that behavior is intentional.
+
+8.4:: Memory Fragmentation.. 
+Fragmentation is a broad memory-management concern: free memory can become distributed in ways that make allocation less efficient or increase memory overhead.
+Our linked-list design can produce many individually allocated objects. This does not mean it will necessarily cause severe fragmentation, because modern runtimes have sophisticated allocators and garbage collectors.
+
+But it does mean our design has more allocation activity and object overhead than a compact representation in which entries are stored together.
+
