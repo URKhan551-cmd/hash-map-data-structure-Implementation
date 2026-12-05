@@ -69,3 +69,171 @@ This is an important performance consideration when a HashMap has a large capaci
 
   
   
+Phase 6 :
+where we will disucuss performance, memory layout, Cache locality, collision Atacks, concurrency, profilling and production design.
+
+production programming languages implement their own hashMap designs instead of simply using educational implmentation we built ?
+
+Correct Data Structure -->> is not automatically an efficient. secure, or concurrency safe Data Structure.
+
+Our implementation demostrate. engineering behind processor, memory alloctor, garbage colledtor, worload, adversal input , concurrency and latency.
+
+HashMap lookup O(1).
+const value = map.get("customer-123");
+internally:::::-->>> 
+receive key customer-123 enter the get() method.
+calculate the hash ->  process the key char or bytes.
+calculate the bucket INdex  -- >  hash % capacity.
+access bucket at index of an array.
+resolve collisions -> traverse nodes and compare oriignal keys.
+return value  -- >> stop whenn matching key is found.
+
+BIG O describe how work grows it does not tells us the actual number pf CPU cycles, memory accesse or miliseconds.
+
+2: Memory Layout: why linked list design can be inefficient.
+our design uses seperate chaining.
+each bucket containes poiters or refrence to linked list.
+class Node {
+constructor(key, value, next = null){
+this.key = key;
+this.value = value;
+this.next = next;
+}
+}
+
+MEMORY LAYOUT
+the bucket array might be contiguous but the individual linked list nodes may be allocated at completely diferent memory locations.
+this is an important problem here.
+
+the CPU might need follow several pointers to locate the actual data .
+this leads us to an important hardware problem.
+
+
+3: CPU CACHE LOCALITY: O(1) algorithms can still be slow.
+modern processor do not access main memory in the same way they access their register or CPU cache.
+
+MEMORY HIERARCHY:
+1 CPU registers:: very small storage directly use by the processor.  (FASTER)
+2 L1 cache : small very fast cache close to the CPU core.
+3 L2 cache:  larger, generally slower then L1.
+4  L3 cache:: often shares across CPU cores.larger but slower.
+MAIN MEMORY (RAM)
+MUCH LARGER CAPAITY BUT HIGHER ACCESSS LATENCY.             (SLOWER)
+
+memory locality mean arranging or accessing data in ways that increase the liklihood that recently fetched or nearby data will be availale in a fast cache.
+|
+|---> Spatial Locality--> if i access one memory location, nearby memory locations are liekly to be acessed soon.  Array elements are contigous in manner to access this pattern is friendly to hardware prefetching and spatial locality.
+|
+|--> Temporal Locality --> if i access data recently i likely to access it soon again.
+if the relevant data remains in cache subsequent access may be faster.
+
+why linked list has poor locality. -->> imagine a chain  NodeA->NodeB->NodeC->NodeD
+local sequence is adjacent or one after another but in memory that would be scateered.
+if i wanna access NodeD  first i need to read the NodeA it will get me next pointer NodeB then C then D.
+
+this is called POINTER CHASING.
+
+
+4: SEPERATE CHAINING VERSUS OPEN ADDRESSING. hardware perspective.
+we discused collision and resolution. now compare memory behaviour.
+
+bucket Array -> Bucket array stores references. -> Entries are stored in separate nodes. -> Collisions create chains. -> Deletion is straightforward once the node is located. -> Node allocation and pointer chasing add overhead.
+
+OPEN ADDRESSING: slot 0: keyA
+                 slot 1: empty
+                 slot 2: keyC
+                 slot 3: keyB
+                 slot 4: empty
+                 slot 5: keyD
+When a collision occurs, the algorithm searches for another slot according to a probing strategy.
+For example, linear probing:
+index_i=(hash(key)+i)\bmod capacity
+If the first slot is occupied, inspect the next slot, then the next, until a suitable slot is found.
+
+4.1 = What is clustering?
+Suppose many keys collide or their probe sequences overlap.
+
+With linear probing, they can form a long consecutive group:
+[occupied][occupied][occupied][occupied][empty]
+
+A new key whose initial index falls inside this group may need to inspect several slots.
+This is called primary clustering.
+It can make operations increasingly expensive as occupancy rises.
+
+Which one is better?
+There is no universally best answer.
+Consideration	Separate chaining	Open addressing
+Storage	Buckets plus nodes	Compact table
+Pointer chasing	Often more	Usually less
+Cache locality	Often weaker	Often stronger
+Deletion	Relatively simple	Requires careful slot management
+Load factor	Can exceed 1	Must remain below 1
+Collision behavior	Chain traversal	Probe sequence
+Memory overhead	Node and pointer overhead	Empty slots and control metadata
+
+A production implementation chooses based on its workload and engineering constraints, not just the theoretical complexity.
+
+
+5:: PERFORMANCE PROFILING: measure instead of guessing.
+Open addressing is faster than separate chaining.
+
+That statement may be true for a particular workload, but you cannot safely turn it into an engineering decision without measuring the workload you actually care about.
+
+A HashMap can be fast at lookup but slow at insertion. It can perform well with short keys but poorly with long keys. It can have excellent average latency but poor worst-case latency.
+
+5.1
+We need a measurement strategy.
+Metric	                 What it tells us
+Insert throughput	        How many insertions per second?
+Lookup throughput         How many lookups per second?
+Delete throughput	        How many deletions per second?
+Average latency	        Typical operation cost
+p95 latency	              95% of operations finish within this time
+p99 latency	              99% finish within this time
+Memory usage	           How much memory does the map consume?
+Allocation count	        How many allocations are made?
+Collision distribution	  How unevenly are entries distributed?
+Resize duration	        How expensive is migration?
+
+5.2
+javascript benchmark  node:perf_hooks
+
+const {performance} = require("node:perf_hooks");
+
+const map = new Map();
+const count = 100_000;
+
+const startInsert = performance.now();
+
+for(let i=0;  i< count; i++){
+map.set(`user-${i}`, { id: i, name: `User ${i}`});
+}
+
+const endInsertion = performance.now();
+
+console.log("Insertion duration:", endInsert - startInsert, "ms");
+
+const startLookup = performance.now();
+
+for(let i =0; i<count; i++){
+map.get(`user-${i}`);
+}
+
+const endLookup = performance.now();
+
+console.log("Lookup duration: ", endLookup - startLookup, "ms");
+
+
+This measures the native JavaScript Map, not our custom implementation. To compare them, create the same benchmark using your custom HashMap and identical data.
+
+But there are several benchmarking mistakes to avoid.
+
+Mistake 1: Measuring only one run.
+
+One run can be affected by:
+- JIT compilation.
+- Garbage collection.
+- Operating-system scheduling.
+- CPU frequency changes.
+- Other processes.
+Run multiple trials and compare distributions.
